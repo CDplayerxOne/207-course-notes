@@ -19,6 +19,7 @@ public class Box<T> {
    */
   public void set(T item) {
     // TODO: store item in this box's field (mind the shadowing — use `this`).
+    this.item = item;
   }
 
   /**
@@ -28,7 +29,7 @@ public class Box<T> {
    */
   public T get() {
     // TODO
-    return null;
+    return this.item;
   }
 
   /**
@@ -38,7 +39,7 @@ public class Box<T> {
    */
   public boolean isEmpty() {
     // TODO
-    return false;
+    return this.item == null;
   }
 
   /**
@@ -46,13 +47,17 @@ public class Box<T> {
    * {@code <T extends Comparable<T>>} guarantees the values can be compared with
    * {@code compareTo}.
    *
-   * @param a the first value
-   * @param b the second value
+   * @param a   the first value
+   * @param b   the second value
    * @param <T> a type that is comparable with itself
    * @return whichever of a and b is greater (a if they are equal)
    */
   public static <T extends Comparable<T>> T max(T a, T b) {
     // TODO: use a.compareTo(b) to decide which to return.
-    return a;
+    if (a.compareTo(b) >= 0) {
+      return a;
+    } else {
+      return b;
+    }
   }
 }
