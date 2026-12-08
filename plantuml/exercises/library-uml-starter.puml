@@ -3,22 +3,9 @@ skinparam dpi 150
 skinparam classAttributeIconSize 0
 hide empty members
 
-' Your task (Chapter 8, Question 1): draw the UML class diagram for the library
-' specification — items, books, DVDs, reference-only items, members, librarians,
-' and holds.
-'
-' Define each type as a box, then connect them with the right arrows. One box
-' (Item) is filled in as an example — decide on the rest yourself. There is more
-' than one defensible answer.
-'
-' PlantUML cheat-sheet:
-'   interface Name { + method() : Type }
-'   abstract class Name { # field : Type }
-'   class Name { - field : Type }
-'   Parent    <|-- Child    ' generalization: Child extends Parent
-'   Interface <|.. Class    ' realization:    Class implements Interface
-' (Putting the parent/interface on the LEFT of the arrow keeps it on top, which
-'  is the convention used in these notes.)
+' Chapter 8, Question 1. This design models books and DVDs as borrowable items
+' with different loan periods, and reference-only items as non-borrowable.
+' LibraryUser captures the shared login behavior of members and librarians.
 
 abstract class Item {
   - title : String
@@ -27,19 +14,73 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+interface Borrowable {
+  + borrow(member : Member) : void
+  + isOnLoan() : boolean
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+class Book {
+  - loanPeriodWeeks : int
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class DVD {
+  - loanPeriodWeeks : int
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class ReferenceItem
 
-' TODO: add the arrows between all of your types.
+abstract class LibraryUser {
+  + logIn() : void
+}
 
+class Member {
+  - memberNumber : String
+  + placeHold(item : Borrowable) : Hold
+}
+
+class Librarian {
+  + addItem(item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Hold {
+  + Hold(member : Member, item : Borrowable)
+}
+
+Item <|-- Book
+Item <|-- DVD
+Item <|-- ReferenceItem
+Borrowable <|.. Book
+Borrowable <|.. DVD
+LibraryUser <|-- Member
+LibraryUser <|-- Librarian
+Member "1" -- "0..*" Hold : places
+Borrowable "1" -- "0..*" Hold : has
+
+' Chapter 8, Question 2: Scenario walkthrough
+' 1. Member is responsible for placeHold(item) and collaborates with Borrowable.
+' 2. Member asks item.isOnLoan(). If it is false, no hold is created.
+' 3. If it is true, Member creates Hold(member, item).
+' 4. The associations retain the Hold with both its Member and item. The Member
+'    can find their holds, and the item can find its holds when it is returned.
+'
+' Loan status: this design makes each Book or DVD responsible for answering
+' isOnLoan() through Borrowable. This keeps the status with the item and makes
+' checking it direct. Alternatively, a Library (or a collection of Loan
+' records) could track active loans and answer the question by looking up the
+' item. That keeps loan history and due dates together, but requires another
+' class and a lookup/coordinator.
+
+'Chapter 8, Question 3: From user story to use case
+'Name: Reserve a study room
+'Primary Actor: Student
+'Preconditions: Student is signed in, student has selected a room, date and time, study room must be available
+'Trigger: Student clicks button to confirm intention to reserve
+'Success Outcome: A study room is reserved
+'Main Success Scenario: 
+'1. The system checks if the room is available. 
+'2. The system marks the rooms as booked and stores the reservation.  
+'3. A confirmation of the reservation is displayed. 
+'Extension 1a. The room is not available: The system does not allow the reservation to go through and displays an error. User must select a different time slot or a different room. 
+'Extension 2a. The system fails to store the reservation: The system notifies the user that the reservation failed to be stored. The user must try again. 
 @enduml
